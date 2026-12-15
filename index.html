@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pierre · Feuille · Ciseaux</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a1e38'/%3E%3Ccircle cx='11' cy='11' r='3' fill='none' stroke='%239b6bff' stroke-width='2.2'/%3E%3Ccircle cx='11' cy='21' r='3' fill='none' stroke='%239b6bff' stroke-width='2.2'/%3E%3Cline x1='23' y1='9' x2='13.4' y2='18.9' stroke='%23f3f4fa' stroke-width='2.2' stroke-linecap='round'/%3E%3Cline x1='18.2' y1='18.2' x2='23' y2='23' stroke='%23f3f4fa' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #070811;
@@ -28,7 +29,7 @@
       --shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
     }
 
-- { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
@@ -132,7 +133,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
-      margin: 12px 0;
+      margin: 12px 0 14px;
     }
 
     .field {
@@ -147,7 +148,7 @@
       font-weight: 600;
     }
 
-    .field input, .field select {
+    .field input {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -315,21 +316,6 @@
         <div class="field"><label>Joueur 5 (optionnel)</label><input type="text" id="p4" placeholder="Optionnel" /></div>
       </div>
 
-      <div class="setup-grid">
-        <div class="field">
-          <label for="creatorSelect">Je joue en tant que</label>
-          <select id="creatorSelect"></select>
-        </div>
-        <div class="field">
-          <label for="creatorMove">Mon signe initial</label>
-          <select id="creatorMove">
-            <option value="pierre">Pierre</option>
-            <option value="feuille">Feuille</option>
-            <option value="ciseaux">Ciseaux</option>
-          </select>
-        </div>
-      </div>
-
       <button type="button" class="btn btn-primary" id="startGameBtn">Lancer la partie</button>
     </section>
 
@@ -387,14 +373,6 @@
         if (d && d.error) throw new Error(d.error);
         return d;
       });
-    }
-
-    function syncCreatorSelect() {
-      const sel = document.getElementById('creatorSelect');
-      const names = [0, 1, 2, 3, 4]
-        .map(i => document.getElementById('p' + i).value.trim())
-        .filter(Boolean);
-      sel.innerHTML = names.map(n => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join('');
     }
 
     function syncSetupVisibility() {
@@ -525,30 +503,22 @@
         });
     }
 
-    [0, 1, 2, 3, 4].forEach(i => {
-      document.getElementById('p' + i).addEventListener('input', syncCreatorSelect);
-    });
-
     document.getElementById('startGameBtn').addEventListener('click', () => {
       const names = [0, 1, 2, 3, 4]
         .map(i => document.getElementById('p' + i).value.trim())
         .filter(Boolean);
-      const creatorName = document.getElementById('creatorSelect').value;
-      const creatorMove = document.getElementById('creatorMove').value;
 
       setStatus('Création de la partie...');
       callRps({
         action: 'init',
-        players: JSON.stringify(names),
-        creatorName,
-        creatorMove
+        players: JSON.stringify(names)
       })
         .then(data => {
           Object.assign(state, data);
           state.setupInitialized = true;
           document.getElementById('setupCard').style.display = 'none';
           renderBoard();
-          setStatus('Partie lancée !');
+          setStatus('Partie lancée ! Chacun peut choisir son signe.');
         })
         .catch(err => setStatus('Erreur : ' + err.message));
     });
@@ -557,7 +527,6 @@
       const card = document.getElementById('setupCard');
       card.style.display = card.style.display === 'none' ? 'block' : 'none';
       state.setupInitialized = true;
-      syncCreatorSelect();
     });
 
     document.getElementById('refreshBtn').addEventListener('click', () => loadState({ silent: false }));
