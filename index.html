@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pierre · Feuille · Ciseaux</title>
+  <style>
+    :root {
+      --bg: #070811;
+      --bg-glow:
+        radial-gradient(ellipse 72% 40% at 50% -6%, rgba(124, 58, 237, 0.24), transparent 70%),
+        radial-gradient(circle at 15% 25%, rgba(79, 70, 229, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(168, 85, 247, 0.10), transparent 45%);
+      --surface: rgba(18, 21, 40, 0.94);
+      --surface-elevated: rgba(26, 30, 56, 0.98);
+      --border: rgba(148, 163, 255, 0.18);
+      --border-strong: rgba(167, 139, 250, 0.55);
+      --text: #f3f4fa;
+      --text-muted: #9da3c4;
+      --accent: #9b6bff;
+      --accent-soft: rgba(155, 107, 255, 0.22);
+      --ok-bg: rgba(45, 212, 191, 0.14);
+      --ok-border: rgba(45, 212, 191, 0.45);
+      --ok-text: #5eead4;
+      --win-bg: rgba(250, 204, 21, 0.14);
+      --win-border: rgba(250, 204, 21, 0.5);
+      --win-text: #fde047;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+    }
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      color: var(--text);
+      padding: 14px;
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .btn {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-tiebreak {
+      background: var(--win-bg);
+      border-color: var(--win-border);
+      color: var(--win-text);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+      padding: 4px 8px;
+      font-size: 0.74rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .field input, .field select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
+
+    .banner-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .players-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .player-col {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .player-col.is-winner {
+      border-color: var(--win-border);
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.25), var(--shadow);
+    }
+
+    .player-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .player-name {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .badge.ready {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .moves-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .move-picto-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .move-picto-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+    }
+
+    .move-picto-btn svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .picto-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .revealed-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 10px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+    }
+
+    .revealed-box svg {
+      width: 36px;
+      height: 36px;
+    }
+
+    .revealed-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .status-msg {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      min-height: 18px;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .topbar { padding: 10px 12px; }
+      .btn { padding: 7px 10px; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <h1>Pierre · Feuille · Ciseaux</h1>
+      <div class="actions">
+        <button type="button" class="btn" id="refreshBtn" title="Rafraîchir">↻</button>
+        <button type="button" class="btn btn-primary" id="revealBtn">Révéler</button>
+        <button type="button" class="btn" id="resetRoundBtn">Nouvelle manche</button>
+        <button type="button" class="btn" id="toggleSetupBtn">Nouvelle partie</button>
+      </div>
+    </header>
+
+    <section class="card" id="setupCard">
+      <strong>Créer une partie (2 à 5 joueurs)</strong>
+      <div class="setup-grid">
+        <div class="field"><label>Joueur 1</label><input type="text" id="p0" placeholder="Ex. Thomas" /></div>
+        <div class="field"><label>Joueur 2</label><input type="text" id="p1" placeholder="Ex. Aurélien" /></div>
+        <div class="field"><label>Joueur 3</label><input type="text" id="p2" placeholder="Ex. Marie" /></div>
+        <div class="field"><label>Joueur 4 (optionnel)</label><input type="text" id="p3" placeholder="Optionnel" /></div>
+        <div class="field"><label>Joueur 5 (optionnel)</label><input type="text" id="p4" placeholder="Optionnel" /></div>
+      </div>
+
+      <div class="setup-grid">
+        <div class="field">
+          <label for="creatorSelect">Je joue en tant que</label>
+          <select id="creatorSelect"></select>
+        </div>
+        <div class="field">
+          <label for="creatorMove">Mon signe initial</label>
+          <select id="creatorMove">
+            <option value="pierre">Pierre</option>
+            <option value="feuille">Feuille</option>
+            <option value="ciseaux">Ciseaux</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="startGameBtn">Lancer la partie</button>
+    </section>
+
+    <div class="banner-wrap" id="bannerWrap">
+      <span id="outcomeText">Chargement...</span>
+      <button type="button" class="btn btn-tiebreak" id="tieBreakBtn" style="display:none;">
+        Départager les ex aequo
+      </button>
+    </div>
+
+    <section class="players-board" id="playersBoard"></section>
+
+    <div class="status-msg" id="statusMsg"></div>
+  </div>
+
+  <script>
+    const RPS_API_URL = 'https://script.google.com/macros/s/AKfycbzUZuF-bVuwWPkVvmSDpHpEK-hFNlyFxyoG5a90UQkanTVUQ5S_5LFTtYIDpswUXM3I/exec';
+
+    const state = {
+      players: [],
+      revealed: false,
+      outcome: null,
+      setupInitialized: false
+    };
+
+    const PICTOS = {
+      pierre: `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 15l-2-4a2 2 0 0 1 1-2.7l5-2.3a2 2 0 0 1 2.2.3l5.3 4.2a2 2 0 0 1 .5 2.5l-2 4a2 2 0 0 1-1.8 1.1H8a2 2 0 0 1-2-1.3Z"></path>
+        </svg>`,
+      feuille: `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="8" y1="13" x2="16" y2="13"></line>
+          <line x1="8" y1="17" x2="14" y2="17"></line>
+        </svg>`,
+      ciseaux: `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="6" cy="6" r="3"></circle>
+          <circle cx="6" cy="18" r="3"></circle>
+          <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+          <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+          <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+        </svg>`
+    };
+
+    function setStatus(msg) {
+      document.getElementById('statusMsg').textContent = msg || '';
+    }
+
+    function callRps(params) {
+      const qs = new URLSearchParams(params).toString();
+      return fetch(`${RPS_API_URL}?${qs}`).then(r => r.json()).then(d => {
+        if (d && d.error) throw new Error(d.error);
+        return d;
+      });
+    }
+
+    function syncCreatorSelect() {
+      const sel = document.getElementById('creatorSelect');
+      const names = [0, 1, 2, 3, 4]
+        .map(i => document.getElementById('p' + i).value.trim())
+        .filter(Boolean);
+      sel.innerHTML = names.map(n => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join('');
+    }
+
+    function syncSetupVisibility() {
+      if (state.setupInitialized) return;
+      const card = document.getElementById('setupCard');
+      card.style.display = state.players.length >= 2 ? 'none' : 'block';
+      state.setupInitialized = true;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function escapeAttr(s) {
+      return escapeHtml(s).replace(/"/g, '&quot;');
+    }
+
+    function formatMoveLabel(m) {
+      if (m === 'pierre') return 'Pierre';
+      if (m === 'feuille') return 'Feuille';
+      if (m === 'ciseaux') return 'Ciseaux';
+      return '—';
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('playersBoard');
+      const outcomeText = document.getElementById('outcomeText');
+      const tieBreakBtn = document.getElementById('tieBreakBtn');
+
+      const out = state.outcome || {};
+      outcomeText.textContent = out.message || 'En attente...';
+
+      const winners = Array.isArray(out.winners) ? out.winners : [];
+      const hasMultiTie = state.revealed && out.status === 'win' && winners.length >= 2;
+      tieBreakBtn.style.display = hasMultiTie ? 'inline-flex' : 'none';
+
+      document.getElementById('revealBtn').disabled = state.revealed || state.players.length < 2;
+
+      if (!state.players.length) {
+        board.innerHTML = '<div class="card">Aucune partie active. Crée une partie ci-dessus.</div>';
+        return;
+      }
+
+      board.innerHTML = state.players.map(pl => {
+        const isWinner = state.revealed && winners.some(w => w.toLowerCase() === pl.name.toLowerCase());
+        const badgeClass = pl.hasPlayed ? 'badge ready' : 'badge';
+        const badgeText = state.revealed
+          ? (isWinner ? 'En tête / Gagnant' : (pl.hasPlayed ? 'Révélé' : 'Pas joué'))
+          : (pl.hasPlayed ? 'Signe choisi' : 'En attente');
+
+        const bodyHtml = state.revealed
+          ? `
+            <div class="revealed-box">
+              ${PICTOS[pl.move] || ''}
+              <span class="revealed-name">${escapeHtml(formatMoveLabel(pl.move))}</span>
+            </div>
+          `
+          : `
+            <div class="moves-grid">
+              <button type="button" class="move-picto-btn" data-name="${escapeAttr(pl.name)}" data-move="pierre" title="Pierre" aria-label="Pierre">
+                ${PICTOS.pierre}
+                <span class="picto-label">Pierre</span>
+              </button>
+              <button type="button" class="move-picto-btn" data-name="${escapeAttr(pl.name)}" data-move="feuille" title="Feuille" aria-label="Feuille">
+                ${PICTOS.feuille}
+                <span class="picto-label">Feuille</span>
+              </button>
+              <button type="button" class="move-picto-btn" data-name="${escapeAttr(pl.name)}" data-move="ciseaux" title="Ciseaux" aria-label="Ciseaux">
+                ${PICTOS.ciseaux}
+                <span class="picto-label">Ciseaux</span>
+              </button>
+            </div>
+          `;
+
+        return `
+          <div class="player-col ${isWinner ? 'is-winner' : ''}">
+            <div class="player-head">
+              <span class="player-name">${escapeHtml(pl.name)}</span>
+              <button type="button" class="btn btn-danger" data-remove="${escapeAttr(pl.name)}">Suppr.</button>
+            </div>
+            <div class="${badgeClass}">${badgeText}</div>
+            ${bodyHtml}
+          </div>
+        `;
+      }).join('');
+
+      board.querySelectorAll('.move-picto-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const name = btn.dataset.name;
+          const move = btn.dataset.move;
+          setStatus(`Choix enregistré pour ${name}...`);
+          callRps({ action: 'play', name, move })
+            .then(data => {
+              Object.assign(state, data);
+              renderBoard();
+              setStatus(`${name} a validé son signe (masqué jusqu'à révélation).`);
+            })
+            .catch(err => setStatus('Erreur : ' + err.message));
+        });
+      });
+
+      board.querySelectorAll('[data-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const name = btn.dataset.remove;
+          setStatus(`Suppression de ${name}...`);
+          callRps({ action: 'removePlayer', name })
+            .then(data => {
+              Object.assign(state, data);
+              renderBoard();
+              setStatus(`${name} retiré.`);
+            })
+            .catch(err => setStatus('Erreur : ' + err.message));
+        });
+      });
+    }
+
+    function loadState({ silent = false } = {}) {
+      if (!silent) setStatus('Synchronisation...');
+      callRps({ action: 'state' })
+        .then(data => {
+          Object.assign(state, data);
+          syncSetupVisibility();
+          renderBoard();
+          if (!silent) setStatus('À jour.');
+        })
+        .catch(err => {
+          if (!silent) setStatus('Erreur : ' + err.message);
+        });
+    }
+
+    [0, 1, 2, 3, 4].forEach(i => {
+      document.getElementById('p' + i).addEventListener('input', syncCreatorSelect);
+    });
+
+    document.getElementById('startGameBtn').addEventListener('click', () => {
+      const names = [0, 1, 2, 3, 4]
+        .map(i => document.getElementById('p' + i).value.trim())
+        .filter(Boolean);
+      const creatorName = document.getElementById('creatorSelect').value;
+      const creatorMove = document.getElementById('creatorMove').value;
+
+      setStatus('Création de la partie...');
+      callRps({
+        action: 'init',
+        players: JSON.stringify(names),
+        creatorName,
+        creatorMove
+      })
+        .then(data => {
+          Object.assign(state, data);
+          state.setupInitialized = true;
+          document.getElementById('setupCard').style.display = 'none';
+          renderBoard();
+          setStatus('Partie lancée !');
+        })
+        .catch(err => setStatus('Erreur : ' + err.message));
+    });
+
+    document.getElementById('toggleSetupBtn').addEventListener('click', () => {
+      const card = document.getElementById('setupCard');
+      card.style.display = card.style.display === 'none' ? 'block' : 'none';
+      state.setupInitialized = true;
+      syncCreatorSelect();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => loadState({ silent: false }));
+
+    document.getElementById('revealBtn').addEventListener('click', () => {
+      callRps({ action: 'reveal' })
+        .then(data => {
+          Object.assign(state, data);
+          renderBoard();
+          setStatus('Signes révélés.');
+        })
+        .catch(err => setStatus('Erreur : ' + err.message));
+    });
+
+    document.getElementById('resetRoundBtn').addEventListener('click', () => {
+      callRps({ action: 'resetRound' })
+        .then(data => {
+          Object.assign(state, data);
+          renderBoard();
+          setStatus('Nouvelle manche prête.');
+        })
+        .catch(err => setStatus('Erreur : ' + err.message));
+    });
+
+    document.getElementById('tieBreakBtn').addEventListener('click', () => {
+      callRps({ action: 'keepWinners' })
+        .then(data => {
+          Object.assign(state, data);
+          renderBoard();
+          setStatus('Manche de départage lancée entre les ex aequo !');
+        })
+        .catch(err => setStatus('Erreur : ' + err.message));
+    });
+
+    setInterval(() => {
+      if (!document.hidden && state.players.length > 0 && !state.revealed) {
+        loadState({ silent: true });
+      }
+    }, 5000);
+
+    loadState({ silent: false });
+  </script>
+</body>
+</html>
